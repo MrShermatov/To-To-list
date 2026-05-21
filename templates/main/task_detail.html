@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <!-- Orqaga tugmasi -->
+    <a href="{% url 'home' %}" style="display: inline-flex; align-items: center; gap: 5px; margin-bottom: 20px; color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Orqaga
+    </a>
+    
+    <!-- Vazifa kartasi -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div>
+                <h1 style="font-size: 24px; {% if task.is_completed %}text-decoration: line-through; color: var(--text-secondary);{% endif %}">
+                    {{ task.title }}
+                </h1>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    {% if task.category %}
+                        <span class="badge badge-category" style="background: {{ task.category.color }};">
+                            {{ task.category.name }}
+                        </span>
+                    {% endif %}
+                    <span class="badge badge-priority-{{ task.priority }}">
+                        {{ task.get_priority_display }}
+                    </span>
+                    {% if task.is_completed %}
+                        <span class="badge" style="background: #d1fae5; color: #059669;">
+                            <i class="fas fa-check"></i> Bajarildi
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <form method="POST" action="{% url 'task_toggle' task.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn {% if task.is_completed %}btn-secondary{% else %}btn-success{% endif %}">
+                        {% if task.is_completed %}
+                            <i class="fas fa-undo"></i> Qayta ochish
+                        {% else %}
+                            <i class="fas fa-check"></i> Bajarildi
+                        {% endif %}
+                    </button>
+                </form>
+                <a href="{% url 'task_update' task.pk %}" class="btn btn-secondary">
+                    <i class="fas fa-edit"></i> Tahrirlash
+                </a>
+            </div>
+        </div>
+        
+        {% if task.description %}
+            <div style="padding: 15px; background: var(--bg-primary); border-radius: 8px; margin-bottom: 20px;">
+                <h4 style="margin-bottom: 10px; color: var(--text-secondary);">Tavsif</h4>
+                <p>{{ task.description }}</p>
+            </div>
+        {% endif %}
+        
+        <div class="grid-3" style="margin-bottom: 20px;">
+            <div style="padding: 15px; background: var(--bg-primary); border-radius: 8px;">
+                <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 5px;">Muddat</div>
+                <div style="font-weight: 500;">
+                    {% if task.due_date %}
+                        {{ task.due_date }}
+                        {% if task.due_time %} {{ task.due_time }}{% endif %}
+                    {% else %}
+                        Belgilanmagan
+                    {% endif %}
+                </div>
+            </div>
+            <div style="padding: 15px; background: var(--bg-primary); border-radius: 8px;">
+                <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 5px;">Takrorlash</div>
+                <div style="font-weight: 500;">{{ task.get_repeat_display }}</div>
+            </div>
+            <div style="padding: 15px; background: var(--bg-primary); border-radius: 8px;">
+                <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 5px;">Yaratilgan</div>
+                <div style="font-weight: 500;">{{ task.created_at|date:"d M Y, H:i" }}</div>
+            </div>
+        </div>
+        
+        <!-- Progress -->
+        {% if task.subtask_count > 0 %}
+            <div style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span>Progress</span>
+                    <span>{{ task.progress_percentage }}%</span>
+                </div>
+                <div class="progress-bar" style="height: 12px;">
+                    <div class="progress-bar-fill" style="width: {{ task.progress_percentage }}%;"></div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Kichik vazifalar -->
+    <div class="card">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Kichik vazifalar ({{ task.completed_subtask_count }}/{{ task.subtask_count }})
+        </h3>
+        
+        <!-- Yangi kichik vazifa qo'shish -->
+        <form method="POST" action="{% url 'subtask_create' task.pk %}" style="display: flex; gap: 10px; margin-bottom: 20px;">
+            {% csrf_token %}
+            {{ subtask_form.title }}
+            <button type="submit" class="btn btn-primary" style="flex-shrink: 0;">
+                <i class="fas fa-plus"></i>
+            </button>
+        </form>
+        
+        <!-- Kichik vazifalar ro'yxati -->
+        {% for subtask in task.subtasks.all %}
+            <div style="display: flex; align-items: center; padding: 10px; border-bottom: 1px solid var(--border); {% if subtask.is_completed %}opacity: 0.6;{% endif %}">
+                <form method="POST" action="{% url 'subtask_toggle' subtask.pk %}" style="margin-right: 10px;">
+                    {% csrf_token %}
+                    <button type="submit" class="task-checkbox {% if subtask.is_completed %}checked{% endif %}">
+                        {% if subtask.is_completed %}
+                            <i class="fas fa-check"></i>
+                        {% endif %}
+                    </button>
+                </form>
+                <span style="flex: 1; {% if subtask.is_completed %}text-decoration: line-through;{% endif %}">
+                    {{ subtask.title }}
+                </span>
+                <form method="POST" action="{% url 'subtask_delete' subtask.pk %}" onsubmit="return confirm('O\'chirilsinmi?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </form>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-clipboard"></i>
+                <p>Kichik vazifalar yo'q</p>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Eslatmalar -->
+    <div class="card">
+        <h3 class="card-title">
+            <i class="fas fa-bell"></i>
+            Eslatmalar
+        </h3>
+        
+        <form method="POST" action="{% url 'reminder_create' task.pk %}" style="display: flex; gap: 10px; margin-bottom: 20px;">
+            {% csrf_token %}
+            <div style="flex: 1;">
+                {{ reminder_form.remind_at }}
+            </div>
+            {{ reminder_form.reminder_type }}
+            <button type="submit" class="btn btn-primary" style="flex-shrink: 0;">
+                <i class="fas fa-plus"></i> Qo'shish
+            </button>
+        </form>
+        
+        {% for reminder in task.reminders.all %}
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--bg-primary); border-radius: 8px; margin-bottom: 10px;">
+                <div>
+                    <i class="fas {% if reminder.reminder_type == 'email' %}fa-envelope{% else %}fa-bell{% endif %}"></i>
+                    {{ reminder.remind_at|date:"d M Y, H:i" }}
+                    {% if reminder.is_sent %}
+                        <span style="color: var(--success); font-size: 12px;">(Yuborildi)</span>
+                    {% endif %}
+                </div>
+                <form method="POST" action="{% url 'reminder_delete' reminder.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        {% empty %}
+            <p style="color: var(--text-secondary); text-align: center;">Eslatmalar yo'q</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Qidirish{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 20px;">
+    <i class="fas fa-search"></i> Qidirish
+</h1>
+
+<div class="card">
+    <form method="GET">
+        <div class="grid-3" style="margin-bottom: 15px;">
+            <div>
+                <label>Qidirish</label>
+                {{ form.query }}
+            </div>
+            <div>
+                <label>Kategoriya</label>
+                {{ form.category }}
+            </div>
+            <div>
+                <label>Muhimlik</label>
+                {{ form.priority }}
+            </div>
+        </div>
+        <div class="grid-3" style="margin-bottom: 15px;">
+            <div>
+                <label>Holat</label>
+                {{ form.status }}
+            </div>
+            <div>
+                <label>Sanadan</label>
+                {{ form.date_from }}
+            </div>
+            <div>
+                <label>Sanagacha</label>
+                {{ form.date_to }}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-search"></i> Qidirish
+        </button>
+        <a href="{% url 'search' %}" class="btn btn-secondary">
+            <i class="fas fa-times"></i> Tozalash
+        </a>
+    </form>
+</div>
+
+<div class="card">
+    <h3 class="card-title">
+        Natijalar ({{ result_count }})
+    </h3>
+    
+    {% if tasks %}
+        {% for task in tasks %}
+            <div class="task-item {% if task.is_completed %}completed{% endif %}">
+                <form method="POST" action="{% url 'task_toggle' task.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="task-checkbox {% if task.is_completed %}checked{% endif %}">
+                        {% if task.is_completed %}<i class="fas fa-check"></i>{% endif %}
+                    </button>
+                </form>
+                <div class="task-content">
+                    <div class="task-title {% if task.is_completed %}completed{% endif %}">
+                        <a href="{% url 'task_detail' task.pk %}" style="color: inherit;">{{ task.title }}</a>
+                    </div>
+                    <div class="task-meta">
+                        {% if task.category %}
+                            <span class="badge badge-category" style="background: {{ task.category.color }};">{{ task.category.name }}</span>
+                        {% endif %}
+                        <span class="badge badge-priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                        {% if task.due_date %}<span><i class="fas fa-calendar"></i> {{ task.due_date }}</span>{% endif %}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <a href="{% url 'task_update' task.pk %}" class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i></a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <p>Hech narsa topilmadi</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

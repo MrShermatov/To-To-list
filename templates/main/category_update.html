@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Kategoriyani tahrirlash{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto;">
+    <a href="{% url 'category_list' %}" style="display: inline-flex; align-items: center; gap: 5px; margin-bottom: 20px; color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Orqaga
+    </a>
+    
+    <div class="card">
+        <h2 class="card-title">
+            <i class="fas fa-edit"></i> Kategoriyani tahrirlash
+        </h2>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <label>Kategoriya nomi</label>
+            {{ form.name }}
+            
+            <label>Rang</label>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                {{ form.color }}
+                <span style="width: 40px; height: 40px; background: {{ category.color }}; border-radius: 8px; border: 1px solid var(--border);"></span>
+            </div>
+            
+            <label>Ikonka (ixtiyoriy)</label>
+            {{ form.icon }}
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: -10px; margin-bottom: 15px;">
+                Font Awesome ikonka nomi (masalan: fa-home, fa-briefcase, fa-book)
+            </p>
+            
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Saqlash
+                </button>
+                <a href="{% url 'category_list' %}" class="btn btn-secondary">
+                    Bekor qilish
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Statistika -->
+    <div class="card">
+        <h3 class="card-title">
+            <i class="fas fa-chart-bar"></i> Kategoriya statistikasi
+        </h3>
+        <div class="grid-2">
+            <div style="padding: 15px; background: var(--bg-primary); border-radius: 8px; text-align: center;">
+                <div style="font-size: 24px; font-weight: bold; color: var(--accent);">
+                    {{ category.task_count }}
+                </div>

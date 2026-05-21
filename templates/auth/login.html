@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Tizimga kirish{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 50px auto;">
+    <div class="card">
+        <div style="text-align: center; margin-bottom: 25px;">
+            <i class="fas fa-user-circle fa-4x" style="color: var(--accent); margin-bottom: 15px;"></i>
+            <h2>Tizimga kirish</h2>
+            <p style="color: var(--text-secondary);">Hisobingizga kiring</p>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <label>Foydalanuvchi nomi</label>
+            <div style="position: relative;">
+                <i class="fas fa-user" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                <input type="text" name="username" class="form-input" placeholder="Username" required style="padding-left: 40px;">
+            </div>
+            
+            <label>Parol</label>
+            <div style="position: relative;">
+                <i class="fas fa-lock" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                <input type="password" name="password" class="form-input" placeholder="Parol" required style="padding-left: 40px;">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                <i class="fas fa-sign-in-alt"></i> Kirish
+            </button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+            <p style="color: var(--text-secondary);">
+                Hisobingiz yo'qmi?
+                <a href="{% url 'register' %}" style="font-weight: 600;">Ro'yxatdan o'ting</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

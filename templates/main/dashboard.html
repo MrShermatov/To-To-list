@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 20px;">
+    <i class="fas fa-chart-pie"></i> Dashboard
+</h1>
+
+<!-- Asosiy statistika -->
+<div class="grid-4" style="margin-bottom: 20px;">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_tasks }}</div>
+        <div class="stat-label">Jami vazifalar</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color: var(--success);">{{ completed_tasks }}</div>
+        <div class="stat-label">Bajarilgan</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color: var(--warning);">{{ pending_tasks }}</div>
+        <div class="stat-label">Kutilmoqda</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color: var(--accent);">{{ completion_rate }}%</div>
+        <div class="stat-label">Samaradorlik</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Chap tomon -->
+    <div>
+        <!-- Muhimlik bo'yicha -->
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Muhimlik bo'yicha
+            </h3>
+            <div style="display: flex; gap: 20px;">
+                <div style="flex: 1; text-align: center; padding: 15px; background: #fee2e2; border-radius: 8px;">
+                    <div style="font-size: 24px; font-weight: bold; color: #dc2626;">{{ priority_stats.high }}</div>
+                    <div style="font-size: 12px; color: #dc2626;">Yuqori</div>
+                </div>
+                <div style="flex: 1; text-align: center; padding: 15px; background: #fef3c7; border-radius: 8px;">
+                    <div style="font-size: 24px; font-weight: bold; color: #d97706;">{{ priority_stats.medium }}</div>
+                    <div style="font-size: 12px; color: #d97706;">O'rta</div>
+                </div>
+                <div style="flex: 1; text-align: center; padding: 15px; background: #d1fae5; border-radius: 8px;">
+                    <div style="font-size: 24px; font-weight: bold; color: #059669;">{{ priority_stats.low }}</div>
+                    <div style="font-size: 12px; color: #059669;">Past</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ogohlantirish -->
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-bell"></i>
+                Ogohlantirish
+            </h3>
+            <div style="display: flex; gap: 15px;">
+                <div style="flex: 1; padding: 15px; background: var(--bg-primary); border-radius: 8px; border-left: 4px solid var(--danger);">
+                    <div style="font-size: 24px; font-weight: bold;">{{ overdue_tasks }}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">Muddati o'tgan</div>
+                </div>
+                <div style="flex: 1; padding: 15px; background: var(--bg-primary); border-radius: 8px; border-left: 4px solid var(--warning);">
+                    <div style="font-size: 24px; font-weight: bold;">{{ due_today }}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">Bugun muddati</div>
+                </div>
+                <div style="flex: 1; padding: 15px; background: var(--bg-primary); border-radius: 8px; border-left: 4px solid var(--success);">
+                    <div style="font-size: 24px; font-weight: bold;">{{ today_tasks }}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">Bugun qo'shilgan</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Kategoriyalar -->
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-folder"></i>
+                Kategoriyalar
+            </h3>
+            {% for category in category_stats %}
+                <div style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="display: flex; align-items: center; gap: 8px;">
+                            <span style="width: 12px; height: 12px; background: {{ category.color }}; border-radius: 3px;"></span>
+                            {{ category.name }}
+                        </span>
+                        <span style="font-size: 12px; color: var(--text-secondary);">
+                            {{ category.completed_count }}/{{ category.task_count }}
+                        </span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill" style="width: {% if category.task_count > 0 %}{{ category.completed_count|floatformat:0 }}{% else %}0{% endif %}%; background: {{ category.color }};"></div>
+                    </div>
+                </div>
+            {% empty %}
+                <p style="color: var(--text-secondary);">Kategoriyalar yo'q</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- O'ng tomon -->
+    <div>
+        <!-- Haftalik statistika -->
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-chart-bar"></i>
+                Haftalik bajarilgan vazifalar
+            </h3>
+            <div style="display: flex; align-items: flex-end; gap: 10px; height: 150px;">
+                {% for day in weekly_stats %}
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div style="background: var(--accent); width: 100%; border-radius: 4px 4px 0 0; min-height: 10px; height: {% if day.count > 0 %}{{ day.count }}0{% else %}10{% endif %}px; max-height: 120px;"></div>
+                        <div style="font-size: 11px; margin-top: 5px; color: var(--text-secondary);">{{ day.day }}</div>
+                        <div style="font-size: 12px; font-weight: bold;">{{ day.count }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- So'nggi faoliyatlar -->
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-history"></i>
+                So'nggi faoliyatlar
+            </h3>
+            {% for activity in recent_activities %}
+                <div style="padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                        {% if activity.action == 'complete' %}background: #d1fae5; color: #059669;
+                        {% elif activity.action == 'create' %}background: #dbeafe; color: #2563eb;
+                        {% elif activity.action == 'delete' %}background: #fee2e2; color: #dc2626;
+                        {% else %}background: #f3f4f6; color: #6b7280;{% endif %}">
+                        <i class="fas
+                            {% if activity.action == 'complete' %}fa-check
+                            {% elif activity.action == 'create' %}fa-plus
+                            {% elif activity.action == 'delete' %}fa-trash
+                            {% elif activity.action == 'update' %}fa-edit
+                            {% else %}fa-undo{% endif %}"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 13px;">{{ activity.task_title }}</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">
+                            {{ activity.get_action_display }} - {{ activity.created_at|timesince }} oldin
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p style="color: var(--text-secondary); text-align: center; padding: 20px;">
+                    Hali faoliyat yo'q
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

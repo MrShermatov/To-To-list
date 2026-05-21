@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Ro'yxatdan o'tish{% endblock %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 50px auto;">
+    <div class="card">
+        <div style="text-align: center; margin-bottom: 25px;">
+            <i class="fas fa-user-plus fa-4x" style="color: var(--accent); margin-bottom: 15px;"></i>
+            <h2>Ro'yxatdan o'tish</h2>
+            <p style="color: var(--text-secondary);">Yangi hisob yarating</p>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <label>{{ field.label }}</label>
+                <div style="position: relative;">
+                    {% if field.name == 'username' %}
+                        <i class="fas fa-user" style="position: absolute; left: 12px; top: 12px; color: var(--text-secondary);"></i>
+                    {% elif field.name == 'email' %}
+                        <i class="fas fa-envelope" style="position: absolute; left: 12px; top: 12px; color: var(--text-secondary);"></i>
+                    {% elif 'password' in field.name %}
+                        <i class="fas fa-lock" style="position: absolute; left: 12px; top: 12px; color: var(--text-secondary);"></i>
+                    {% endif %}
+                    {{ field }}
+                </div>
+                {% if field.errors %}
+                    <p style="color: var(--danger); font-size: 12px; margin-top: -10px; margin-bottom: 10px;">
+                        {{ field.errors.0 }}
+                    </p>
+                {% endif %}
+                {% if field.help_text %}
+                    <p style="color: var(--text-secondary); font-size: 11px; margin-top: -10px; margin-bottom: 15px;">
+                        {{ field.help_text|safe }}
+                    </p>
+                {% endif %}
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 10px;">
+                <i class="fas fa-user-plus"></i> Ro'yxatdan o'tish
+            </button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+            <p style="color: var(--text-secondary);">
+                Hisobingiz bormi?
+                <a href="{% url 'login' %}" style="font-weight: 600;">Tizimga kiring</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

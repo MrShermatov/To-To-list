@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block title %}Bosh sahifa{% endblock %}
+
+{% block content %}
+
+{% if user.is_authenticated %}
+    <!-- Statistika -->
+    <div class="grid-4" style="margin-bottom: 20px;">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_tasks }}</div>
+            <div class="stat-label">Jami vazifalar</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: var(--success);">{{ completed_tasks }}</div>
+            <div class="stat-label">Bajarilgan</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: var(--warning);">{{ pending_tasks }}</div>
+            <div class="stat-label">Kutilmoqda</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: var(--accent);">
+                {% if total_tasks > 0 %}
+                    {{ completed_tasks|floatformat:0 }}%
+                {% else %}
+                    0%
+                {% endif %}
+            </div>
+            <div class="stat-label">Samaradorlik</div>
+        </div>
+    </div>
+
+    <div class="layout-with-sidebar">
+        <!-- Asosiy qism -->
+        <div>
+            <!-- Yangi vazifa qo'shish -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-plus-circle"></i>
+                    Yangi vazifa qo'shish
+                </h2>
+                <form method="POST" action="{% url 'task_create' %}">
+                    {% csrf_token %}
+                    {{ task_form.title }}
+                    {{ task_form.description }}
+                    <div class="grid-4">
+                        <div>
+                            <label>Muhimlik</label>
+                            {{ task_form.priority }}
+                        </div>
+                        <div>
+                            <label>Muddat</label>
+                            {{ task_form.due_date }}
+                        </div>
+                        <div>
+                            <label>Kategoriya</label>
+                            {{ task_form.category }}
+                        </div>
+                        <div>
+                            <label>Takrorlash</label>
+                            {{ task_form.repeat }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Qo'shish
+                    </button>
+                </form>
+            </div>
+
+            <!-- Vazifalar ro'yxati -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-tasks"></i>
+                    Vazifalar ({{ tasks.count }})
+                </h2>
+                
+                {% if tasks %}
+                    <div id="task-list">
+                        {% for task in tasks %}
+                            <div class="task-item {% if task.is_completed %}completed{% endif %}" data-task-id="{{ task.pk }}">
+                                <!-- Checkbox -->
+                                <form method="POST" action="{% url 'task_toggle' task.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="task-checkbox {% if task.is_completed %}checked{% endif %}">
+                                        {% if task.is_completed %}
+                                            <i class="fas fa-check"></i>
+                                        {% endif %}
+                                    </button>
+                                </form>
+                                
+                                <!-- Vazifa ma'lumotlari -->
+                                <div class="task-content">
+                                    <div class="task-title {% if task.is_completed %}completed{% endif %}">
+                                        <a href="{% url 'task_detail' task.pk %}" style="color: inherit;">
+                                            {{ task.title }}
+                                        </a>
+                                    </div>
+                                    {% if task.description %}
+                                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                                            {{ task.description|truncatewords:15 }}
+                                        </p>
+                                    {% endif %}
+                                    <div class="task-meta">
+                                        {% if task.category %}
+                                            <span class="badge badge-category" style="background: {{ task.category.color }};">
+                                                {{ task.category.name }}
+                                            </span>
+                                        {% endif %}
+                                        <span class="badge badge-priority-{{ task.priority }}">
+                                            {{ task.get_priority_display }}
+                                        </span>
+                                        {% if task.due_date %}
+                                            <span>
+                                                <i class="fas fa-calendar"></i>
+                                                {{ task.due_date }}
+                                            </span>
+                                        {% endif %}
+                                        {% if task.repeat != 'none' %}
+                                            <span>
+                                                <i class="fas fa-redo"></i>
+                                                {{ task.get_repeat_display }}
+                                            </span>
+                                        {% endif %}
+                                        {% if task.subtask_count > 0 %}
+                                            <span>
+                                                <i class="fas fa-list"></i>
+                                                {{ task.completed_subtask_count }}/{{ task.subtask_count }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- Progress bar -->
+                                    {% if task.subtask_count > 0 %}
+                                        <div class="progress-bar">
+                                            <div class="progress-bar-fill" style="width: {{ task.progress_percentage }}%;"></div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Harakatlar -->
+                                <div class="task-actions">
+                                    <a href="{% url 'task_detail' task.pk %}" class="btn btn-secondary btn-sm" title="Batafsil">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'task_update' task.pk %}" class="btn btn-secondary btn-sm" title="Tahrirlash">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="POST" action="{% url 'task_delete' task.pk %}" style="display: inline;" onsubmit="return confirm('Ishonchingiz komilmi?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm" title="O'chirish">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Hali vazifalar yo'q</p>
+                        <p>Yuqoridagi formadan yangi vazifa qo'shing</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div>
+            <!-- Filtrlar -->
+            <div class="card">
+                <h3 class="card-title">
+                    <i class="fas fa-filter"></i>
+                    Filtrlar
+                </h3>
+                
+                <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--text-secondary);">Holati</h4>
+                <a href="{% url 'home' %}" class="btn btn-sm {% if not request.GET.status %}btn-primary{% else %}btn-secondary{% endif %}" style="margin-bottom: 5px; display: block;">
+                    Hammasi
+                </a>
+                <a href="?status=pending" class="btn btn-sm {% if request.GET.status == 'pending' %}btn-primary{% else %}btn-secondary{% endif %}" style="margin-bottom: 5px; display: block;">
+                    Bajarilmagan
+                </a>
+                <a href="?status=completed" class="btn btn-sm {% if request.GET.status == 'completed' %}btn-primary{% else %}btn-secondary{% endif %}" style="margin-bottom: 5px; display: block;">
+                    Bajarilgan
+                </a>
+                
+                <h4 style="font-size: 14px; margin: 15px 0 10px; color: var(--text-secondary);">Kategoriyalar</h4>
+                {% for category in categories %}
+                    <a href="?category={{ category.pk }}" style="display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 5px; margin-bottom: 5px; {% if request.GET.category == category.pk|stringformat:'i' %}background: var(--bg-primary);{% endif %}">
+                        <span style="width: 14px; height: 14px; background: {{ category.color }}; border-radius: 3px;"></span>
+                        {{ category.name }}
+                        <span style="margin-left: auto; font-size: 12px; color: var(--text-secondary);">
+                            {{ category.task_count }}
+                        </span>
+                    </a>
+                {% empty %}
+                    <p style="color: var(--text-secondary); font-size: 14px;">
+                        Kategoriyalar yo'q
+                    </p>
+                {% endfor %}
+                
+                <a href="{% url 'category_list' %}" class="btn btn-primary btn-sm" style="margin-top: 10px; width: 100%;">
+                    <i class="fas fa-plus"></i> Kategoriya qo'shish
+                </a>
+            </div>
+            
+            <!-- Eksport -->
+            <div class="card">
+                <h3 class="card-title">
+                    <i class="fas fa-download"></i>
+                    Eksport
+                </h3>
+                <a href="{% url 'export_csv' %}" class="btn btn-secondary btn-sm" style="width: 100%; margin-bottom: 10px;">
+                    <i class="fas fa-file-csv"></i> CSV yuklab olish
+                </a>
+                <a href="{% url 'export_pdf' %}" class="btn btn-secondary btn-sm" style="width: 100%;">
+                    <i class="fas fa-file-pdf"></i> PDF yuklab olish
+                </a>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <!-- Kiritmagan foydalanuvchilar uchun -->
+    <div style="text-align: center; padding: 60px 20px;">
+        <div class="card" style="max-width: 700px; margin: 0 auto;">
+            <h1 style="font-size: 36px; margin-bottom: 15px;">
+                <i class="fas fa-check-circle" style="color: var(--accent);"></i>
+                To-Do List
+            </h1>
+            <p style="font-size: 18px; color: var(--text-secondary); margin-bottom: 30px;">
+                Vazifalaringizni oson boshqaring. Kundalik ishlaringizni rejalashtiring va kuzatib boring.
+            </p>
+            
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <a href="{% url 'login' %}" class="btn btn-primary" style="padding: 15px 30px; font-size: 16px;">
+                    <i class="fas fa-sign-in-alt"></i> Tizimga kirish
+                </a>
+                <a href="{% url 'register' %}" class="btn btn-secondary" style="padding: 15px 30px; font-size: 16px;">
+                    <i class="fas fa-user-plus"></i> Ro'yxatdan o'tish
+                </a>
+            </div>
+            
+            <div class="grid-3" style="margin-top: 50px;">
+                <div style="padding: 20px;">
+                    <i class="fas fa-check fa-3x" style="color: var(--success); margin-bottom: 15px;"></i>
+                    <h3>Vazifa qo'shish</h3>
+                    <p style="color: var(--text-secondary);">Yangi vazifalarni tez va oson qo'shing</p>
+                </div>
+                <div style="padding: 20px;">
+                    <i class="fas fa-calendar fa-3x" style="color: var(--warning); margin-bottom: 15px;"></i>
+                    <h3>Muddat belgilash</h3>
+                    <p style="color: var(--text-secondary);">Har bir vazifa uchun muddat qo'ying</p>
+                </div>
+                <div style="padding: 20px;">
+                    <i class="fas fa-chart-pie fa-3x" style="color: var(--accent); margin-bottom: 15px;"></i>
+                    <h3>Statistika</h3>
+                    <p style="color: var(--text-secondary);">Samaradorligingizni kuzating</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

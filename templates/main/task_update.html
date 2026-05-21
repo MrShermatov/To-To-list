@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Vazifani tahrirlash{% endblock %}
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <a href="{% url 'home' %}" style="display: inline-flex; align-items: center; gap: 5px; margin-bottom: 20px; color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Orqaga
+    </a>
+    <div class="card">
+        <h2 class="card-title"><i class="fas fa-edit"></i> Vazifani tahrirlash</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <label>Sarlavha</label>{{ form.title }}
+            <label>Tavsif</label>{{ form.description }}
+            <label>Muhimlik</label>{{ form.priority }}
+            <label>Muddat</label>{{ form.due_date }}
+            <label>Vaqt</label>{{ form.due_time }}
+            <label>Kategoriya</label>{{ form.category }}
+            <label>Takrorlash</label>{{ form.repeat }}
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Saqlash</button>
+                <a href="{% url 'home' %}" class="btn btn-secondary">Bekor qilish</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
